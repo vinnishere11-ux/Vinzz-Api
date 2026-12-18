@@ -1,0 +1,51 @@
+{
+  "name": "vinzz-api",
+  "version": "1.0.0",
+  "description": "Vinzz Api - REST API",
+  "main": "index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node --no-deprecation index.js",
+    "dev": "nodemon index.js"
+  },
+  "keywords": [
+    "rest-api",
+    "express",
+    "vercel",
+    "vinzz-api"
+  ],
+  "author": "Vinzz",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "axios": "^1.7.9",
+    "node-fetch": "^2.6.1",
+    "chalk": "^4.1.2",
+    "cheerio": "^1.0.0",
+    "sharp": "^0.32.6", 
+    "file-type": "^16.5.3",
+    "form-data": "^4.0.2",
+    "multer": "^2.4.0",   
+    "moment-timezone": "^0.5.34",
+    "node-fetch": "^2.6.1",
+    "https-proxy-agent": "^7.0.4",
+    "socks-proxy-agent": "^8.0.3", 
+    "yt-search": "^2.12.1", 
+    "@upstash/redis": "^1.34.0",
+    "nodemailer": "^6.9.8", 
+    "@zip.js/zip.js": "^2.7.50", 
+    "uuid": "^10.0.0", 
+    "yt-search": "^2.12.1", 
+    "qrcode": "^1.5.4",
+    "dotenv": "^16.4.7",
+    "google-auth-library": "^9.15.0",
+    "mongoose": "^8.9.0",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.10"
+  }
+}

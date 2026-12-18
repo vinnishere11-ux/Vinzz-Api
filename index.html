@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vinzz Api — Simple REST API</title>
+<meta name="description" content="Vinzz Api, REST API gratis, cepat, dan simpel dengan server dekat Indonesia.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<script>document.documentElement.dataset.theme = localStorage.getItem('vinzz-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');</script>
+<style>
+:root[data-theme="light"] {
+  --bg: #f6f6f4;
+  --surface: #ffffff;
+  --soft: #ececea;
+  --ink: #1d1d1f;
+  --muted: #6e6e73;
+  --line: #e2e2df;
+  --invert: #fafaf8;
+  --ok: #2f9e6b;
+}
+:root[data-theme="dark"] {
+  --bg: #121213;
+  --surface: #1b1b1d;
+  --soft: #262628;
+  --ink: #f2f2ef;
+  --muted: #9d9da3;
+  --line: #2c2c2f;
+  --invert: #121213;
+  --ok: #4cc38a;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color .4s ease, color .4s ease;
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; }
+.display { font-family: "Sora", sans-serif; letter-spacing: -.02em; }
+.mono { font-family: "JetBrains Mono", monospace; }
+.container { width: min(1120px, 90%); margin: 0 auto; }
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--bg);
+  border-bottom: 1px solid transparent;
+  transition: background-color .4s ease, border-color .3s ease;
+}
+.nav.scrolled { border-color: var(--line); }
+.nav-inner { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; gap: 12px; }
+.nav-left { display: flex; align-items: center; gap: 14px; }
+.logo { display: flex; align-items: center; gap: 12px; font-size: 17px; font-weight: 700; }
+.logo-box { width: 38px; height: 38px; object-fit: cover; border-radius: 10px; }
+.nav-links { display: flex; align-items: center; gap: 10px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 14px 24px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background-color .25s ease, color .25s ease, border-color .25s ease, translate .25s ease;
+}
+.btn:hover { translate: 0 -3px; border-color: var(--ink); }
+.btn.primary { background: var(--ink); color: var(--invert); border-color: var(--ink); }
+.btn.primary:hover { background: var(--muted); border-color: var(--muted); }
+.btn.secondary { background: var(--surface); }
+.btn i { transition: translate .25s ease; }
+.btn:hover i { translate: 3px 0; }
+.icon-btn {
+  width: 44px; height: 44px;
+  display: grid; place-items: center;
+  font-size: 16px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background-color .25s ease, color .25s ease, border-color .25s ease, translate .25s ease;
+}
+.icon-btn:hover { translate: 0 -2px; background: var(--ink); color: var(--invert); border-color: var(--ink); }
+.sidebar {
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  width: min(300px, 84vw);
+  display: flex; flex-direction: column; gap: 32px;
+  padding: 32px 22px;
+  overflow-y: auto;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  z-index: 40;
+  translate: -105% 0;
+  transition: translate .45s cubic-bezier(.7, 0, .2, 1), background-color .4s ease;
+}
+.sidebar.open { translate: 0 0; }
+.sidebar-close { position: absolute; top: 16px; right: 16px; width: 38px; height: 38px; font-size: 14px; }
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .35s ease;
+  z-index: 30;
+}
+.backdrop.show { opacity: .4; pointer-events: auto; }
+.side-head { display: grid; justify-items: center; gap: 8px; text-align: center; padding-top: 22px; }
+.side-head strong { font-size: 18px; }
+.side-head small { color: var(--muted); font-size: 13px; }
+.avatar { position: relative; width: 92px; height: 92px; border-radius: 50%; margin-bottom: 14px; }
+.avatar::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  border: 2px dashed var(--ink);
+  animation: spin 12s linear infinite;
+}
+.avatar::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  border: 2px solid var(--muted);
+  animation: ripple 2.2s ease-out infinite;
+}
+.avatar img { position: relative; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: var(--soft); }
+.side-links { display: grid; gap: 6px; }
+.side-link {
+  display: flex; align-items: center; gap: 14px;
+  padding: 13px 16px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted);
+  border-radius: 12px;
+  transition: background-color .25s ease, color .25s ease, padding .25s ease;
+}
+.side-link:hover { background: var(--soft); color: var(--ink); padding-left: 22px; }
+.side-link i { width: 18px; text-align: center; }
+.side-link.active { background: var(--ink); color: var(--invert); }
+.hero { padding: 88px 0 72px; display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: center; }
+.tag {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  margin-bottom: 28px;
+}
+.tag .net { color: var(--ok); animation: signal 1.8s steps(6, jump-none) infinite; }
+.hero h1 { font-size: clamp(36px, 6vw, 68px); line-height: 1.08; font-weight: 800; margin-bottom: 24px; }
+.hero h1 span { color: var(--muted); }
+.hero p { font-size: 17px; line-height: 1.8; color: var(--muted); margin-bottom: 36px; max-width: 540px; }
+.cursor { display: inline-block; width: .12em; height: .9em; margin-left: 6px; background: var(--ink); vertical-align: baseline; animation: blink 1s steps(1) infinite; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 14px; }
+.window {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+  transition: background-color .4s ease, border-color .4s ease;
+}
+.window-bar {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  padding: 12px 18px;
+  min-height: 52px;
+  background: var(--soft);
+  color: var(--muted);
+  font-size: 13px;
+}
+.window-bar .dots { display: flex; gap: 8px; }
+.window-bar .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--line); animation: dot 1.4s ease-in-out infinite; }
+.window-bar .dot:nth-child(1) { background: var(--ink); }
+.window-bar .dot:nth-child(2) { background: var(--muted); animation-delay: .2s; }
+.window-bar .dot:nth-child(3) { animation-delay: .4s; }
+.window-bar .title { display: flex; align-items: center; gap: 8px; }
+.window pre { padding: 24px; font-size: 14px; line-height: 1.85; overflow-x: auto; }
+.k { color: var(--ink); font-weight: 700; }
+.s { color: var(--ok); }
+.c { color: var(--muted); }
+.float { animation: float 5s ease-in-out infinite; }
+.marquee { background: var(--ink); color: var(--invert); overflow: hidden; white-space: nowrap; padding: 18px 0; transition: background-color .4s ease, color .4s ease; }
+.marquee-track { display: inline-flex; gap: 56px; animation: marquee 26s linear infinite; font-size: 15px; font-weight: 600; letter-spacing: .08em; }
+.marquee-track span { display: inline-flex; align-items: center; gap: 12px; }
+.marquee-track i { opacity: .6; }
+.section { padding: 96px 0 0; }
+.eyebrow { display: inline-block; font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+.section-title { font-size: clamp(26px, 4vw, 40px); font-weight: 700; line-height: 1.2; margin-bottom: 14px; }
+.section-sub { color: var(--muted); font-size: 16px; margin-bottom: 44px; max-width: 520px; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  cursor: pointer;
+  transition: border-color .3s ease, translate .3s ease, background-color .4s ease;
+}
+.card:hover { translate: 0 -6px; border-color: var(--ink); }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.stat { padding: 30px; display: grid; gap: 6px; }
+.stat i { width: 46px; height: 46px; display: grid; place-items: center; font-size: 18px; border-radius: 12px; background: var(--soft); margin-bottom: 18px; }
+.stat .value { font-size: 34px; font-weight: 700; line-height: 1.2; }
+.stat .value.domain { font-size: 18px; word-break: break-all; }
+.stat .label { color: var(--muted); font-size: 14px; }
+.features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.feature { padding: 30px; }
+.feature .icon {
+  width: 52px; height: 52px;
+  display: grid; place-items: center;
+  font-size: 20px;
+  font-weight: 700;
+  border-radius: 14px;
+  margin-bottom: 22px;
+  background: var(--soft);
+  color: var(--ink);
+  transition: background-color .3s ease, color .3s ease;
+}
+.feature:hover .icon { background: var(--ink); color: var(--invert); }
+.feature h3 { font-size: 18px; font-weight: 600; line-height: 1.4; margin-bottom: 10px; }
+.feature p { color: var(--muted); font-size: 15px; line-height: 1.7; }
+.quick { display: grid; gap: 24px; }
+.copy-btn { justify-self: end; width: 34px; height: 34px; font-size: 13px; border-radius: 10px; }
+.footer { margin-top: 110px; border-top: 1px solid var(--line); padding: 32px 0; }
+.footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap; font-size: 14px; color: var(--muted); }
+.footer-inner .fa-heart { color: var(--ink); }
+.socials { display: flex; gap: 10px; }
+.toast {
+  position: fixed;
+  bottom: 28px; left: 50%;
+  translate: -50% 0;
+  padding: 13px 22px;
+  background: var(--ink);
+  color: var(--invert);
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 60;
+}
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes signal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes dot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.7); opacity: .5; } }
+@keyframes spin { to { rotate: 360deg; } }
+@keyframes ripple { from { scale: 1; opacity: .8; } to { scale: 1.3; opacity: 0; } }
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; padding-top: 64px; gap: 48px; }
+  .features { grid-template-columns: 1fr 1fr; }
+  .features.steps { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: 1fr 1fr; }
+  .stat:last-child { grid-column: 1 / -1; }
+  .section { padding-top: 80px; }
+}
+@media (max-width: 560px) {
+  .features, .stats { grid-template-columns: 1fr; }
+  .logo span { font-size: 15px; }
+  .window pre { font-size: 12px; padding: 18px; }
+  .hero-actions .btn { flex: 1; justify-content: center; }
+  .footer-inner { flex-direction: column-reverse; text-align: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<aside class="sidebar" id="sidebar" inert>
+  <button class="icon-btn sidebar-close" id="sidebar-close" aria-label="Tutup menu"><i class="fa-solid fa-xmark"></i></button>
+  <div class="side-head">
+    <div class="avatar"><img src="https://i.ibb.co.com/r2kbCpjd/image.jpg" alt="Vinzz Api"></div>
+    <strong class="display">Vinzz Api</strong>
+    <small>REST API gratis &amp; simpel</small>
+  </div>
+  <nav class="side-links">
+    <a href="/" class="side-link active" aria-current="page"><i class="fa-solid fa-house"></i> Homepage</a>
+    <a href="/dashboard" class="side-link"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+    <a href="/tools" class="side-link"><i class="fa-solid fa-screwdriver-wrench"></i> Tools</a>
+    <a href="/marketplace" class="side-link"><i class="fa-solid fa-store"></i> Marketplace</a>
+    <a href="https://wa.me/6288276746473" target="_blank" rel="noopener" class="side-link"><i class="fa-brands fa-whatsapp"></i> Contact</a>
+  </nav>
+</aside>
+<div class="backdrop" id="backdrop"></div>
+
+<nav class="nav" id="nav">
+  <div class="container nav-inner">
+    <div class="nav-left">
+      <button class="icon-btn" id="sidebar-toggle" aria-label="Buka menu" aria-expanded="false" data-anim><i class="fa-solid fa-bars"></i></button>
+      <a href="/" class="logo display" data-anim><img class="logo-box" src="https://i.ibb.co.com/r2kbCpjd/image.jpg" alt="Logo Vinzz Api"><span>Vinzz Api</span></a>
+    </div>
+    <div class="nav-links">
+      <button class="icon-btn" id="theme-toggle" aria-label="Ganti tema" data-anim><i class="fa-solid fa-moon"></i></button>
+    </div>
+  </div>
+</nav>
+
+<header class="container hero">
+  <div>
+    <h1 class="display" data-anim>REST API <span>Vinzz</span><br>Simpel &amp; Cepat<span class="cursor"></span></h1>
+    <p data-anim>Vinzz Api adalah kumpulan REST API gratis dengan respon JSON yang rapi, server dekat Indonesia, dan dokumentasi interaktif yang bisa langsung kamu coba dari browser.</p>
+    <div class="hero-actions" data-anim>
+      <a href="/dashboard" class="btn primary"><i class="fa-solid fa-rocket"></i> Mulai Sekarang</a>
+      <a href="#quick" class="btn secondary"><i class="fa-solid fa-terminal"></i> Quick Start</a>
+    </div>
+  </div>
+  <div data-anim>
+    <div class="window float">
+      <div class="window-bar mono"><span class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span><span class="title"><i class="fa-solid fa-file-code"></i> response.json</span></div>
+<pre class="mono">{
+  <span class="k">"creator"</span>: <span class="s">"Vinzz"</span>,
+  <span class="k">"status"</span>: <span class="s">true</span>,
+  <span class="k">"message"</span>: <span class="s">"Endpoint aktif!"</span>,
+  <span class="k">"region"</span>: <span class="s">"sin1"</span>
+}</pre>
+    </div>
+  </div>
+</header>
+
+<div class="marquee display">
+  <div class="marquee-track" id="marquee">
+    <span><i class="fa-solid fa-star"></i> GRATIS</span>
+    <span><i class="fa-solid fa-bolt"></i> CEPAT</span>
+    <span><i class="fa-solid fa-code"></i> JSON</span>
+    <span><i class="fa-solid fa-shield-halved"></i> APIKEY</span>
+    <span><i class="fa-solid fa-earth-asia"></i> SERVER SIN1</span>
+    <span><i class="fa-solid fa-robot"></i> AI READY</span>
+  </div>
+</div>
+
+<section class="container section">
+  <span class="eyebrow mono" data-anim>01 — Statistik</span>
+  <h2 class="display section-title" data-anim>Performa server, real-time.</h2>
+  <p class="section-sub" data-anim>Data diambil langsung dari endpoint /status server.</p>
+  <div class="stats">
+    <div class="card stat" data-anim><i class="fa-solid fa-gauge-high"></i><div class="value display" id="stat-latency">0ms</div><div class="label">Latency</div></div>
+    <div class="card stat" data-anim><i class="fa-solid fa-circle-check"></i><div class="value display" id="stat-active">0</div><div class="label">Endpoint Aktif</div></div>
+    <div class="card stat" data-anim><i class="fa-solid fa-globe"></i><div class="value display domain" id="stat-domain">-</div><div class="label">Domain</div></div>
+  </div>
+</section>
+
+<section class="container section">
+  <span class="eyebrow mono" data-anim>02 — Fitur</span>
+  <h2 class="display section-title" data-anim>Kenapa Vinzz Api?</h2>
+  <p class="section-sub" data-anim>Dibuat untuk developer yang ingin integrasi cepat tanpa ribet.</p>
+  <div class="features">
+    <div class="card feature" data-anim><div class="icon"><i class="fa-solid fa-code"></i></div><h3 class="display">JSON Konsisten</h3><p>Setiap respon memakai format JSON yang sama sehingga mudah diproses</p></div>
+    <div class="card feature" data-anim><div class="icon"><i class="fa-solid fa-key"></i></div><h3 class="display">Apikey Aman</h3><p>Akses endpoint dilindungi apikey lewat query atau header X-Api-Key</p></div>
+    <div class="card feature" data-anim><div class="icon"><i class="fa-solid fa-robot"></i></div><h3 class="display">AI Integration</h3><p>Chat AI super cepat berbasis Groq siap dipakai untuk bot dan aplikasi</p></div>
+    <div class="card feature" data-anim><div class="icon"><i class="fa-solid fa-book-open"></i></div><h3 class="display">Dokumentasi</h3><p>Coba endpoint langsung dari dashboard tanpa perlu Postman</p></div>
+    <div class="card feature" data-anim><div class="icon"><i class="fa-solid fa-cloud"></i></div><h3 class="display">Serverless</h3><p>Berjalan di Vercel dengan skalabilitas otomatis dan HTTPS bawaan</p></div>
+  </div>
+</section>
+
+<section class="container section" id="quick">
+  <span class="eyebrow mono" data-anim>03 — Quick Start</span>
+  <h2 class="display section-title" data-anim>Mulai dalam tiga langkah.</h2>
+  <p class="section-sub" data-anim>Tiga langkah untuk memanggil endpoint pertamamu.</p>
+  <div class="quick">
+    <div class="features steps">
+      <div class="card feature" data-anim><div class="icon mono">1</div><h3 class="display">Pilih Endpoint</h3><p>Buka dashboard lalu pilih endpoint sesuai kebutuhan.</p></div>
+      <div class="card feature" data-anim><div class="icon mono">2</div><h3 class="display">Siapkan Apikey</h3><p>Tambahkan parameter apikey pada setiap request yang membutuhkannya.</p></div>
+      <div class="card feature" data-anim><div class="icon mono">3</div><h3 class="display">Kirim Request</h3><p>Panggil URL dengan curl, fetch, axios, atau bahasa favoritmu.</p></div>
+    </div>
+    <div class="window" data-anim>
+      <div class="window-bar mono"><span class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span><span class="title"><i class="fa-solid fa-terminal"></i> bash — curl</span><button class="icon-btn copy-btn" id="copy-code" aria-label="Salin kode"><i class="fa-regular fa-copy"></i></button></div>
+      <pre class="mono" id="code-sample"></pre>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <span data-anim>© <span id="year"></span> Vinzz Api · Made with <i class="fa-solid fa-heart"></i></span>
+    <div class="socials" data-anim>
+      <a href="https://wa.me/6288276746473" target="_blank" rel="noopener" class="icon-btn" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+      <a href="https://github.com/Vanxzofc" target="_blank" rel="noopener" class="icon-btn" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+      <a href="https://t.me/vanzryuichi" target="_blank" rel="noopener" class="icon-btn" aria-label="Telegram"><i class="fa-brands fa-telegram"></i></a>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+const root = document.documentElement;
+const nav = document.getElementById('nav');
+const themeToggle = document.getElementById('theme-toggle');
+const toastEl = document.getElementById('toast');
+const codeSample = document.getElementById('code-sample');
+const marquee = document.getElementById('marquee');
+const sidebar = document.getElementById('sidebar');
+const sidebarToggle = document.getElementById('sidebar-toggle');
+const backdrop = document.getElementById('backdrop');
+
+const samples = [
+  { note: 'Cek endpoint', cmd: `curl "${location.origin}/status"` },
+  { note: 'Chat AI', cmd: `curl -G "${location.origin}/api/ai" \\\n  --data-urlencode "apikey=key123" \\\n  --data-urlencode "text=Halo"` }
+];
+
+function syncThemeIcon() {
+  themeToggle.querySelector('i').className = root.dataset.theme === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+}
+
+function toggleSidebar(open) {
+  sidebar.classList.toggle('open', open);
+  backdrop.classList.toggle('show', open);
+  sidebar.inert = !open;
+  sidebarToggle.setAttribute('aria-expanded', open);
+  if (open) {
+    gsap.fromTo('.side-head > *, .side-link', { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: .5, ease: 'power3.out', stagger: .05, delay: .15, clearProps: 'all' });
+  }
+}
+
+function showToast(message) {
+  toastEl.textContent = message;
+  gsap.timeline()
+    .fromTo(toastEl, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .4, ease: 'back.out(2)' })
+    .to(toastEl, { opacity: 0, y: 30, duration: .3, delay: 1.6 });
+}
+
+function countUp(id, value, suffix = '') {
+  const counter = { n: 0 };
+  gsap.to(counter, {
+    n: value,
+    duration: 1.4,
+    ease: 'power2.out',
+    onUpdate: () => { document.getElementById(id).textContent = Math.round(counter.n) + suffix; }
+  });
+}
+
+async function loadStats() {
+  try {
+    const res = await fetch('/status', { method: 'POST' });
+    const data = await res.json();
+    countUp('stat-latency', parseInt(data.latency, 10), 'ms');
+    countUp('stat-active', data.active);
+    document.getElementById('stat-domain').textContent = new URL(data.domain).host;
+  } catch {
+    showToast('Gagal memuat statistik');
+  }
+}
+
+marquee.innerHTML += marquee.innerHTML;
+codeSample.innerHTML = samples.map((s) => `<span class="c"># ${s.note}</span>\n<span class="k">$</span> ${s.cmd}`).join('\n\n') + '\n\n<span class="k">$</span> <span class="cursor"></span>';
+document.getElementById('year').textContent = new Date().getFullYear();
+syncThemeIcon();
+
+themeToggle.addEventListener('click', () => {
+  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('vinzz-theme', root.dataset.theme);
+  syncThemeIcon();
+  gsap.fromTo(themeToggle.querySelector('i'), { rotate: -180, scale: 0 }, { rotate: 0, scale: 1, duration: .6, ease: 'back.out(2)', clearProps: 'transform' });
+});
+
+sidebarToggle.addEventListener('click', () => toggleSidebar(true));
+document.getElementById('sidebar-close').addEventListener('click', () => toggleSidebar(false));
+backdrop.addEventListener('click', () => toggleSidebar(false));
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') toggleSidebar(false); });
+
+document.getElementById('copy-code').addEventListener('click', async () => {
+  await navigator.clipboard.writeText(samples.map((s) => s.cmd).join('\n\n'));
+  showToast('Kode disalin!');
+});
+
+document.addEventListener('click', (e) => {
+  const icon = e.target.closest('i');
+  if (icon && !icon.closest('#theme-toggle')) {
+    gsap.fromTo(icon, { rotate: -25, scale: .5 }, { rotate: 0, scale: 1, duration: .6, ease: 'elastic.out(1, .4)', clearProps: 'transform' });
+  }
+  const el = e.target.closest('.btn, .card, .icon-btn, .tag, .logo, .side-link');
+  if (el) {
+    gsap.fromTo(el, { scale: .95 }, { scale: 1, duration: .45, ease: 'back.out(3)', clearProps: 'transform' });
+  }
+});
+
+ScrollTrigger.create({ start: 8, onToggle: (self) => nav.classList.toggle('scrolled', self.isActive) });
+
+gsap.set('[data-anim]', { opacity: 0, y: 32 });
+ScrollTrigger.batch('[data-anim]', {
+  start: 'top 92%',
+  once: true,
+  onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, duration: .8, ease: 'power3.out', stagger: .09, clearProps: 'all' })
+});
+gsap.from('.marquee', { scaleX: 0, duration: .9, ease: 'power3.inOut', delay: .3, clearProps: 'transform' });
+loadStats();
+</script>
+</body>
+</html>
